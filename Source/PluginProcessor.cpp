@@ -11,11 +11,13 @@ juce::StringArray sourceNames()
 }
 juce::StringArray preampNames()
 {
-    return { "Brit Transformer", "Yank Punch", "Tube Glow", "Clean Console" };
+    return { "Brit Transformer", "Yank Punch", "Tube Glow", "Clean Console",
+             "FET Snap", "Tape Warmth", "Op-Amp Bite", "Germanium Growl" };
 }
 juce::StringArray targetNames()
 {
-    return { "Keep Mine", "Broadcast", "Warm Condenser", "Bright Pop", "Smooth Ribbon" };
+    return { "Keep Mine", "Broadcast", "Warm Condenser", "Bright Pop", "Smooth Ribbon",
+             "Podcast Voice", "Crystal Clear", "Dark Velvet", "Telephone" };
 }
 juce::StringArray airFreqNames()
 {
@@ -86,6 +88,7 @@ AirMikeAudioProcessor::AirMikeAudioProcessor()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "AirMikeState", createLayout())
 {
+    bypassParam = dynamic_cast<juce::AudioParameterBool*> (apvts.getParameter ("bypass"));
     setLatencySamples (airmike::Engine::kLatency);
 }
 

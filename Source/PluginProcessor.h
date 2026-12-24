@@ -32,11 +32,19 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // Host bypass integration: the DAW's device on/off and our Bypass
+    // button drive the same parameter, so they can never disagree.
+    juce::AudioProcessorParameter* getBypassParameter() const override
+    {
+        return bypassParam;
+    }
+
     juce::AudioProcessorValueTreeState apvts;
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     airmike::Engine engine;
+    juce::AudioParameterBool* bypassParam = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AirMikeAudioProcessor)
 };

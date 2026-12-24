@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(AirMike VERSION 1.0.0)
+project(AirMike VERSION 1.0.1)
 
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
@@ -24,7 +24,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(JUCE)
 
-# AirMike v1.0.0: mic/preamp color + Mic Load impedance simulation +
+# AirMike v1.0.1: mic/preamp color + Mic Load impedance simulation +
 # home/cheap mic rescue. UI title is "AirMike" (no brand prefix);
 # COMPANY_NAME is metadata only.
 juce_add_plugin(AirMike

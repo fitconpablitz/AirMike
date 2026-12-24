@@ -1,4 +1,4 @@
-# AirMike v1.0.0
+# AirMike v1.0.1
 
 Mic/preamp color plugin (VST3 + Standalone, JUCE 8.0.14) with Mic Load
 impedance-interaction simulation and home/cheap-mic rescue sets, built for

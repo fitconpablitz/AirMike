@@ -54,7 +54,7 @@ AirMikeAudioProcessorEditor::AirMikeAudioProcessorEditor (AirMikeAudioProcessor&
     // De-Ess Freq parameter is in Hz; display in kHz.
     deessFreq.slider.textFromValueFunction = [] (double v) { return juce::String (v / 1000.0, 1); };
 
-    auto setupLoad = [this] (juce::Slider& slider, juce::Label& label, juce::Label& value,
+    auto setupLoad = [this] (EndlessDragSlider& slider, juce::Label& label, juce::Label& value,
                              const char* text, const char* paramId,
                              std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>& attach)
     {
@@ -78,10 +78,16 @@ AirMikeAudioProcessorEditor::AirMikeAudioProcessorEditor (AirMikeAudioProcessor&
     setupLoad (micLoadSlider, micLoadLabel, micLoadValue, "MIC LOAD", "micLoad", micLoadAttach);
     setupLoad (recordedSlider, recordedLabel, recordedValue, "RECORDED LOAD", "recordedLoad", recordedAttach);
 
-    bypassButton.setColour (juce::ToggleButton::textColourId, kInk);
+    bypassButton.setClickingTogglesState (true);
+    bypassButton.setColour (juce::ToggleButton::tickColourId, kCoral);
+    bypassButton.setColour (juce::ToggleButton::tickDisabledColourId, kMuted);
+    // Unmistakable state feedback: text and colour flip with the toggle,
+    // so Bypass can never be silently on (v1.0.0 bug report).
+    bypassButton.onStateChange = [this] { refreshBypass(); };
     addAndMakeVisible (bypassButton);
     bypassAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
         processor.apvts, "bypass", bypassButton);
+    refreshBypass();
 
     setSize (900, 560);
     refreshValues();
@@ -116,6 +122,14 @@ void AirMikeAudioProcessorEditor::addKnob (Knob& k, const char* paramId, const c
 
     k.attach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         processor.apvts, paramId, k.slider);
+}
+
+void AirMikeAudioProcessorEditor::refreshBypass()
+{
+    const bool on = bypassButton.getToggleState();
+    bypassButton.setButtonText (on ? "BYPASS ON" : "Bypass");
+    bypassButton.setColour (juce::ToggleButton::textColourId, on ? kCoral : kInk);
+    bypassButton.repaint();
 }
 
 void AirMikeAudioProcessorEditor::refreshValues()
@@ -168,7 +182,7 @@ void AirMikeAudioProcessorEditor::resized()
     auto placeCombo = [] (juce::ComboBox& box, juce::Label& label, juce::Rectangle<int> r)
     {
         label.setBounds (r.removeFromTop (16));
-        box.setBounds (r.reduced (0, 3).withTrimmedRight (10));
+        box.setBounds (r.reduced (0, 3).withTrimmedRight (10).withHeight (28));
     };
     placeCombo (sourceBox, sourceLabel, selectors.removeFromLeft (selW));
     placeCombo (preampBox, preampLabel, selectors.removeFromLeft (selW));
