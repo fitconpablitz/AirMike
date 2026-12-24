@@ -1,0 +1,5 @@
+build/
+_deps/
+*.vst3
+*.zip
+.DS_Store
