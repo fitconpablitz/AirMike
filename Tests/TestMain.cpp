@@ -125,7 +125,7 @@ int main()
         bool allFinite = true;
         float worstPeak = 0.0f;
         for (double rate : { 44100.0, 48000.0, 96000.0, 192000.0 })
-            for (int combo = 0; combo < 8; ++combo)
+            for (int combo = 0; combo < 16; ++combo)
             {
                 AirMikeAudioProcessor p;
                 setParam (p, "source", (float) ((combo % 5) * 2));

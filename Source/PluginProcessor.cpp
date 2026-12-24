@@ -12,12 +12,17 @@ juce::StringArray sourceNames()
 juce::StringArray preampNames()
 {
     return { "Brit Transformer", "Yank Punch", "Tube Glow", "Clean Console",
-             "FET Snap", "Tape Warmth", "Op-Amp Bite", "Germanium Growl" };
+             "FET Snap", "Tape Warmth", "Op-Amp Bite", "Germanium Growl",
+             "Nickel Shine", "Carbon Crunch", "Honey Glow", "Steel Punch",
+             "Amber Warmth", "Crystal Path", "Rusty Nail", "Silk Road" };
 }
 juce::StringArray targetNames()
 {
     return { "Keep Mine", "Broadcast", "Warm Condenser", "Bright Pop", "Smooth Ribbon",
-             "Podcast Voice", "Crystal Clear", "Dark Velvet", "Telephone" };
+             "Podcast Voice", "Crystal Clear", "Dark Velvet", "Telephone",
+             "Stadium Voice", "Radio Host", "ASMR Whisper", "Rock Shout",
+             "Soul Vintage", "Trap Vocal", "Choir Blend", "News Anchor",
+             "Megaphone" };
 }
 juce::StringArray airFreqNames()
 {

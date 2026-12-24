@@ -152,8 +152,8 @@ struct OversampledShaper
 struct Params
 {
     int source = 0;    // 0..8
-    int preamp = 0;    // 0..7
-    int target = 0;    // 0..8
+    int preamp = 0;    // 0..15
+    int target = 0;    // 0..17
     float drive = 35.0f, bass = -2.0f, treble = -3.0f;
     float air = 45.0f; int airFreqIdx = 2;              // 5/10/15/20/40 kHz
     float deess = 55.0f, deessFreq = 7400.0f;
@@ -192,10 +192,12 @@ inline const std::array<SourceProfile, 9>& sourceProfiles()
 
 struct TargetProfile { float f1, g1; bool high1; float f2, g2; bool high2; };
 // Keep Mine, Broadcast, Warm Condenser, Bright Pop, Smooth Ribbon,
-// Podcast Voice, Crystal Clear, Dark Velvet, Telephone
-inline const std::array<TargetProfile, 9>& targetProfiles()
+// Podcast Voice, Crystal Clear, Dark Velvet, Telephone, Stadium Voice,
+// Radio Host, ASMR Whisper, Rock Shout, Soul Vintage, Trap Vocal,
+// Choir Blend, News Anchor, Megaphone
+inline const std::array<TargetProfile, 18>& targetProfiles()
 {
-    static const std::array<TargetProfile, 9> p {{
+    static const std::array<TargetProfile, 18> p {{
         { 200, 0.0f, false, 8000,  0.0f, true },
         { 180, 2.0f, false, 3000,  1.5f, true },
         { 200, 1.5f, false, 9000, -1.0f, true },
@@ -205,6 +207,15 @@ inline const std::array<TargetProfile, 9>& targetProfiles()
         { 300, -1.5f, false, 12000, 3.0f, true },
         { 180, 2.5f, false, 6000, -3.0f, true },
         { 400, -6.0f, false, 3000, -6.0f, true },
+        { 160, 2.5f, false, 6000,  2.0f, true },
+        { 200, 1.0f, false, 3500,  2.5f, true },
+        { 250, -1.0f, false, 9000, 1.5f, true },
+        { 300, -2.0f, false, 5000, 3.0f, true },
+        { 220, 2.0f, false, 7000, -1.5f, true },
+        { 350, -2.5f, false, 11000, 3.5f, true },
+        { 180, 1.0f, false, 8000, -1.0f, true },
+        { 250, 0.5f, false, 4000,  1.5f, true },
+        { 500, -8.0f, false, 2500, -4.0f, true },
     }};
     return p;
 }
@@ -218,10 +229,12 @@ struct PreampProfile
     float preHighDb, postHighDb;
 };
 // Brit Transformer, Yank Punch, Tube Glow, Clean Console,
-// FET Snap, Tape Warmth, Op-Amp Bite, Germanium Growl
-inline const std::array<PreampProfile, 8>& preampProfiles()
+// FET Snap, Tape Warmth, Op-Amp Bite, Germanium Growl, Nickel Shine,
+// Carbon Crunch, Honey Glow, Steel Punch, Amber Warmth, Crystal Path,
+// Rusty Nail, Silk Road
+inline const std::array<PreampProfile, 16>& preampProfiles()
 {
-    static const std::array<PreampProfile, 8> p {{
+    static const std::array<PreampProfile, 16> p {{
         { 0.18f, 1.00f, 0.25f,  2.0f, -1.2f,  0.5f,  0.8f },
         { 0.08f, 1.10f, 0.65f, -2.0f,  1.5f,  1.5f, -0.5f },
         { 0.30f, 0.90f, 0.05f,  1.5f, -0.8f, -2.0f,  1.2f },
@@ -230,6 +243,14 @@ inline const std::array<PreampProfile, 8>& preampProfiles()
         { 0.22f, 0.85f, 0.10f,  3.0f, -2.0f, -3.0f,  1.5f },
         { 0.02f, 1.15f, 0.75f, -1.5f,  1.0f,  3.0f, -1.5f },
         { 0.35f, 1.05f, 0.45f,  2.5f, -1.5f, -1.0f,  0.5f },
+        { 0.06f, 0.95f, 0.30f, -1.0f,  0.5f,  2.5f,  0.5f },
+        { 0.28f, 1.20f, 0.70f,  1.0f, -0.5f,  1.0f, -1.0f },
+        { 0.32f, 0.80f, 0.08f,  2.5f, -1.5f, -2.5f,  1.5f },
+        { 0.10f, 1.30f, 0.80f, -2.5f,  2.0f,  1.5f, -0.5f },
+        { 0.24f, 0.88f, 0.15f,  2.0f, -1.0f, -1.5f,  1.0f },
+        { 0.03f, 0.60f, 0.25f,  0.0f,  0.0f,  1.5f,  0.5f },
+        { 0.38f, 1.35f, 0.90f,  3.0f, -2.0f,  2.0f, -2.0f },
+        { 0.15f, 0.75f, 0.12f,  1.0f, -0.5f,  0.5f,  1.0f },
     }};
     return p;
 }
@@ -267,7 +288,7 @@ struct Engine
         smoothParams (p, numSamples);
         updateCoeffs (false);
 
-        const auto& prof = preampProfiles()[(size_t) clampi (cur.preamp, 0, 7)];
+        const auto& prof = preampProfiles()[(size_t) clampi (cur.preamp, 0, 15)];
         const float driveNorm = cur.drive / 100.0f;
         const float g = 1.0f + std::pow (driveNorm, 1.5f) * 6.5f * prof.driveScale;
         // Bias is NOT multiplied by g, otherwise the DC-removal normalisation
@@ -441,8 +462,8 @@ private:
     {
         (void) force;
         const auto& src = sourceProfiles()[(size_t) clampi (cur.source, 0, 8)];
-        const auto& tgt = targetProfiles()[(size_t) clampi (cur.target, 0, 8)];
-        const auto& pre = preampProfiles()[(size_t) clampi (cur.preamp, 0, 7)];
+        const auto& tgt = targetProfiles()[(size_t) clampi (cur.target, 0, 17)];
+        const auto& pre = preampProfiles()[(size_t) clampi (cur.preamp, 0, 15)];
         const float rescue = cur.rescue / 100.0f;
 
         // Mic Load correction: recorded load -> target load.

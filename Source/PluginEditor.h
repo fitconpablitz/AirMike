@@ -3,66 +3,31 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 
-// Endless drag: dragging a knob/slider toward a screen corner no longer
-// stalls at the window/screen edge. The drag delta is computed manually
-// and, once the cursor strays far from where the drag started, it is
-// warped back to that anchor, so the value keeps moving in the same
-// direction indefinitely. Shift = fine adjustment. Reusable HBN pattern:
-// drop this class into any plugin editor and use it instead of Slider.
+// Drag sin limite de pantalla (patron HBN, Pablo 2026-12-24): al
+// arrastrar se activa el movimiento de mouse sin limite de JUCE, y el
+// sistema reporta posiciones virtuales mas alla del borde del monitor,
+// asi el knob/slider sigue subiendo, bajando o deslizando aunque el
+// cursor fisico ya topo con la orilla de la pantalla. El arrastre
+// nativo de JUCE hace el resto (pasos, dragCap, Shift fino): nada de
+// warps ni deltas manuales, eso se sentia mal.
 class EndlessDragSlider : public juce::Slider
 {
 public:
-    using juce::Slider::Slider;
+    EndlessDragSlider() = default;
+    EndlessDragSlider (SliderStyle style, TextEntryBoxPosition textBoxPosition)
+        : juce::Slider (style, textBoxPosition) {}
 
     void mouseDown (const juce::MouseEvent& e) override
     {
-        juce::Slider::mouseDown (e);   // double-click reset, popup menu
-        anchor = lastPos = e.getScreenPosition();
-        dragging = true;
-    }
-
-    void mouseDrag (const juce::MouseEvent& e) override
-    {
-        if (! dragging)
-            return;
-        const auto pos = e.getScreenPosition();
-        const auto delta = pos - lastPos;
-        lastPos = pos;
-        if (delta.x == 0 && delta.y == 0)
-            return;
-
-        const bool linear = getSliderStyle() == juce::Slider::LinearHorizontal
-                         || getSliderStyle() == juce::Slider::LinearVertical;
-        double pixels = linear ? (getSliderStyle() == juce::Slider::LinearHorizontal
-                                      ? (double) delta.x : -(double) delta.y)
-                               : (double) (delta.x - delta.y);
-        const double fullScale = linear ? (double) juce::jmax (getWidth(), getHeight())
-                                        : (double) getMouseDragSensitivity();
-        if (e.mods.isShiftDown())
-            pixels *= 0.1;
-
-        const double prop = juce::jlimit (0.0, 1.0,
-            valueToProportionOfLength (getValue()) + pixels / fullScale);
-        setValue (snapValue (proportionOfLengthToValue (prop),
-                             DragMode::absoluteDrag),
-                  juce::sendNotificationSync);
-
-        if (pos.getDistanceFrom (anchor) > 100)
-        {
-            juce::Desktop::setMousePosition (anchor);
-            lastPos = anchor;   // the warp's own move event then reads as 0
-        }
+        e.source.enableUnboundedMouseMovement (true);
+        juce::Slider::mouseDown (e);
     }
 
     void mouseUp (const juce::MouseEvent& e) override
     {
-        dragging = false;
         juce::Slider::mouseUp (e);
+        e.source.enableUnboundedMouseMovement (false);
     }
-
-private:
-    juce::Point<int> anchor, lastPos;
-    bool dragging = false;
 };
 
 // Functional placeholder editor (v1.0.0): character art / final UI later.
